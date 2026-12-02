@@ -21,6 +21,11 @@ print("XGBoost model loaded successfully!")
 
 # Get feature names
 features = model.get_booster().feature_names
+PREDICTION_LABELS = {
+    0: "Good",
+    1: "Poor",
+    2: "Standard",
+}
 
 
 @app.route("/", methods=["GET"])
@@ -73,11 +78,17 @@ def predict():
             columns=features
         )
 
-        prediction = model.predict(input_data)[0]
+        prediction_code = int(model.predict(input_data)[0])
+        if prediction_code not in PREDICTION_LABELS:
+            return jsonify({
+                "success": False,
+                "error": f"Unknown prediction class: {prediction_code}"
+            }), 500
 
         return jsonify({
             "success": True,
-            "prediction": str(prediction),
+            "prediction": str(prediction_code),
+            "prediction_label": PREDICTION_LABELS[prediction_code],
             "message": "Credit score predicted successfully"
         })
 
